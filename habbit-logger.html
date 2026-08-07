@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoMatrix Input Node</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        input[type=range] {
+            accent-color: #10b981;
+        }
+    </style>
+</head>
+
+<body class="bg-neutral-950 text-neutral-100 font-sans min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-md w-full bg-neutral-900 border border-neutral-800 rounded-3xl p-6 space-y-6 shadow-2xl">
+
+        <!-- Header & Real-time Grid Calculator -->
+        <div class="text-center space-y-2">
+            <div
+                class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono uppercase tracking-widest">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Live Input Node
+            </div>
+            <h1 class="text-2xl font-black tracking-tight text-white">SYSTEM: MULTI-LOGGER</h1>
+            <p class="text-neutral-400 text-xs font-mono">Environmental Impact Node v4.0.26</p>
+
+            <div class="mt-4 bg-black/60 border border-emerald-500/30 rounded-2xl p-4 text-center">
+                <span class="text-[10px] font-mono uppercase tracking-widest text-emerald-400 block mb-1">Total Grid
+                    Impact</span>
+                <div class="text-4xl font-mono font-black text-emerald-400">
+                    -<span id="total-co2">0.00</span> <span class="text-sm text-neutral-400 font-normal">KG CO₂e</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sliders & Inputs Section -->
+        <div class="space-y-5">
+
+            <!-- Transport -->
+            <div class="bg-neutral-800/50 p-4 rounded-xl border border-neutral-800 space-y-2">
+                <div class="flex justify-between items-center text-xs font-mono">
+                    <span class="text-neutral-300">🚲 Green Transport</span>
+                    <span class="text-emerald-400 font-bold"><span id="val-transport">0</span> km</span>
+                </div>
+                <input type="range" id="input-transport" min="0" max="50" value="0" step="1"
+                    class="w-full h-2 bg-neutral-700 rounded-lg appearance-none cursor-pointer"
+                    oninput="updateValues()">
+            </div>
+
+            <!-- Energy -->
+            <div class="bg-neutral-800/50 p-4 rounded-xl border border-neutral-800 space-y-2">
+                <div class="flex justify-between items-center text-xs font-mono">
+                    <span class="text-neutral-300">🔌 Idle Appliances Powered Off</span>
+                    <span class="text-emerald-400 font-bold"><span id="val-energy">0</span> hrs</span>
+                </div>
+                <input type="range" id="input-energy" min="0" max="24" value="0" step="1"
+                    class="w-full h-2 bg-neutral-700 rounded-lg appearance-none cursor-pointer"
+                    oninput="updateValues()">
+            </div>
+
+            <!-- Food -->
+            <div class="bg-neutral-800/50 p-4 rounded-xl border border-neutral-800 space-y-2">
+                <div class="flex justify-between items-center text-xs font-mono">
+                    <span class="text-neutral-300">🥗 Plant-Based Meals</span>
+                    <span class="text-emerald-400 font-bold"><span id="val-food">0</span> Meals</span>
+                </div>
+                <input type="range" id="input-food" min="0" max="5" value="0" step="1"
+                    class="w-full h-2 bg-neutral-700 rounded-lg appearance-none cursor-pointer"
+                    oninput="updateValues()">
+            </div>
+
+            <!-- Waste -->
+            <div class="bg-neutral-800/50 p-4 rounded-xl border border-neutral-800 space-y-2">
+                <div class="flex justify-between items-center text-xs font-mono">
+                    <span class="text-neutral-300">♻️ Single-Use Plastic Avoided</span>
+                    <span class="text-emerald-400 font-bold"><span id="val-waste">0</span> Items</span>
+                </div>
+                <input type="range" id="input-waste" min="0" max="10" value="0" step="1"
+                    class="w-full h-2 bg-neutral-700 rounded-lg appearance-none cursor-pointer"
+                    oninput="updateValues()">
+            </div>
+
+        </div>
+
+        <!-- Submit Button -->
+        <button onclick="commitLog()"
+            class="w-full bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-mono font-bold py-3 rounded-xl transition shadow-lg shadow-emerald-500/20 text-xs tracking-wider uppercase">
+            Commit Batch Log to Grid
+        </button>
+
+    </div>
+
+    <script>
+        // Coeffs per unit (KG CO2 saved)
+        const RATES = {
+            transport: 0.17, // per km
+            energy: 0.08,    // per hr
+            food: 0.80,      // per meal
+            waste: 0.05      // per item
+        };
+
+        function updateValues() {
+            const transport = parseFloat(document.getElementById('input-transport').value);
+            const energy = parseFloat(document.getElementById('input-energy').value);
+            const food = parseFloat(document.getElementById('input-food').value);
+            const waste = parseFloat(document.getElementById('input-waste').value);
+
+            // Update Labels
+            document.getElementById('val-transport').innerText = transport;
+            document.getElementById('val-energy').innerText = energy;
+            document.getElementById('val-food').innerText = food;
+            document.getElementById('val-waste').innerText = waste;
+
+            // Calculate Impact
+            const totalSaved = (transport * RATES.transport) +
+                (energy * RATES.energy) +
+                (food * RATES.food) +
+                (waste * RATES.waste);
+
+            document.getElementById('total-co2').innerText = totalSaved.toFixed(2);
+        }
+
+        function commitLog() {
+            const total = document.getElementById('total-co2').innerText;
+            if (parseFloat(total) === 0) {
+                alert("Adjust at least one slider to register an impact!");
+                return;
+            }
+            alert(`⚡ Log committed! Total impact registered: -${total} KG CO₂e.`);
+        }
+    </script>
+</body>
+
+</html>
